@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校園改造計畫 · 美術課展覽</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;900&family=Noto+Serif+TC:wght@400;600;700;900&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #08080b;
+            --bg-card: #111116;
+            --bg-card-hover: #16161d;
+            --gold: #c8a87c;
+            --gold-light: #e0c9a6;
+            --rose: #b8837a;
+            --rose-light: #d4a099;
+            --text-primary: #e8e4df;
+            --text-secondary: #b0aca7;
+            --text-muted: #7a7672;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-gold: rgba(200, 168, 124, 0.3);
+            --shadow-card: 0 4px 32px rgba(0, 0, 0, 0.5);
+            --shadow-gold: 0 0 60px rgba(200, 168, 124, 0.08);
+            --transition-smooth: 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+            --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Noto Sans TC', '微軟正黑體', 'Microsoft JhengHei', '蘋方', 'PingFang TC', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            cursor: default;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            letter-spacing: 0.02em;
+            line-height: 1.7;
+        }
+
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.85;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.06;
+            transition: all 2s ease;
+        }
+        .glow-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #c8a87c 0%, transparent 70%);
+            top: -200px;
+            left: -150px;
+        }
+        .glow-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #b8837a 0%, transparent 70%);
+            bottom: -180px;
+            right: -120px;
+        }
+        .glow-3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #d4a574 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.04;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 28px 80px;
+        }
+
+        .info-btn {
+            position: fixed;
+            top: 28px;
+            right: 28px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-smooth);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            letter-spacing: 0;
+            outline: none;
+        }
+        .info-btn:hover {
+            border-color: var(--border-gold);
+            color: var(--gold-light);
+            box-shadow: 0 0 28px rgba(200, 168, 124, 0.2);
+            transform: scale(1.06);
+        }
+        .info-btn:active {
+            transform: scale(0.94);
+            transition: 0.15s ease;
+        }
+        .info-btn svg {
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 50px 20px 60px;
+            position: relative;
+        }
+        .hero-label {
+            font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 16px;
+            font-weight: 500;
+            opacity: 0.85;
+        }
+        .hero-title {
+            font-family: 'Noto Serif TC', 'Playfair Display', 'Noto Sans TC', serif;
+            font-size: clamp(2.6rem, 5vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            line-height: 1.25;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            text-shadow: 0 0 80px rgba(200, 168, 124, 0.25);
+            position: relative;
+            display: inline-block;
+        }
+        .hero-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            border-radius: 1px;
+        }
+        .hero-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+            font-weight: 300;
+            margin-top: 20px;
+        }
+        .hero-divider {
+            width: 100px;
+            height: 1px;
+            background: var(--border-gold);
+            margin: 32px auto 0;
+            border-radius: 1px;
+            opacity: 0.5;
+        }
+
+        .works-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .work-accordion {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: all var(--transition-smooth);
+            position: relative;
+            box-shadow: var(--shadow-card);
+        }
+        .work-accordion:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-card), var(--shadow-gold);
+        }
+        .work-accordion.active {
+            border-color: var(--border-gold);
+            box-shadow: var(--shadow-card), 0 0 50px rgba(200, 168, 124, 0.1);
+        }
+
+        .work-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 28px;
+            cursor: pointer;
+            user-select: none;
+            transition: all var(--transition-smooth);
+            gap: 16px;
+            position: relative;
+            z-index: 2;
+        }
+        .work-header:hover {
+            background: rgba(255, 255, 255, 0.015);
+        }
+        .work-number {
+            font-family: 'Playfair Display', 'Noto Serif TC', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--gold);
+            opacity: 0.5;
+            line-height: 1;
+            min-width: 50px;
+            transition: all var(--transition-smooth);
+            letter-spacing: 0;
+        }
+        .work-accordion.active .work-number {
+            opacity: 0.9;
+            text-shadow: 0 0 30px rgba(200, 168, 124, 0.5);
+        }
+        .work-title-group {
+            flex: 1;
+        }
+        .work-title {
+            font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            transition: color var(--transition-smooth);
+        }
+        .work-accordion.active .work-title {
+            color: var(--gold-light);
+        }
+        .work-tag {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+        .work-arrow {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-bounce);
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+        }
+        .work-accordion.active .work-arrow {
+            transform: rotate(180deg);
+            border-color: var(--border-gold);
+            color: var(--gold-light);
+            box-shadow: 0 0 16px rgba(200, 168, 124, 0.2);
+        }
+
+        .work-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), padding 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.4s ease;
+            opacity: 0;
+            padding: 0 28px;
+        }
+        .work-accordion.active .work-content {
+            max-height: 2000px;
+            opacity: 1;
+            padding: 0 28px 28px;
+        }
+
+        .work-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.8;
+            letter-spacing: 0.03em;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-weight: 300;
+        }
+        .work-description strong {
+            color: var(--gold-light);
+            font-weight: 500;
+        }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 768px) {
+            .images-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .hero-title {
+                font-size: 2rem;
+            }
+            .work-header {
+                padding: 16px 18px;
+            }
+            .work-content {
+                padding: 0 18px;
+            }
+            .work-accordion.active .work-content {
+                padding: 0 18px 20px;
+            }
+            .info-btn {
+                top: 16px;
+                right: 16px;
+                width: 38px;
+                height: 38px;
+            }
+            .main-container {
+                padding: 20px 12px 60px;
+            }
+        }
+
+        .image-card {
+            background: var(--bg-card-hover);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid var(--border-subtle);
+            transition: all var(--transition-smooth);
+            position: relative;
+        }
+        .image-card:hover {
+            border-color: var(--border-gold);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(200, 168, 124, 0.1);
+        }
+        .image-card:active {
+            transform: scale(0.97);
+            transition: 0.15s ease;
+        }
+        .image-card-inner {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            background: #1a1a20;
+        }
+        .image-card-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .image-card:hover .image-card-inner img {
+            transform: scale(1.06);
+        }
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(8, 8, 11, 0.7) 0%, transparent 50%);
+            pointer-events: none;
+            transition: opacity var(--transition-smooth);
+            opacity: 0.6;
+        }
+        .image-card:hover .image-overlay {
+            opacity: 0.9;
+        }
+        .image-label {
+            position: absolute;
+            bottom: 12px;
+            left: 14px;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            color: #fff;
+            font-weight: 500;
+            pointer-events: none;
+            z-index: 2;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+            transition: all var(--transition-smooth);
+        }
+        .image-card:hover .image-label {
+            bottom: 16px;
+            color: var(--gold-light);
+        }
+        .image-zoom-icon {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.7rem;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: all var(--transition-smooth);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .image-card:hover .image-zoom-icon {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .image-card-caption {
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+            font-weight: 300;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(4, 4, 6, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 30px;
+        }
+        .modal-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-dialog {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            max-width: 820px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 80px rgba(200, 168, 124, 0.06);
+            transform: translateY(20px) scale(0.96);
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        .modal-overlay.visible .modal-dialog {
+            transform: translateY(0) scale(1);
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 10;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-smooth);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            letter-spacing: 0;
+            outline: none;
+        }
+        .modal-close:hover {
+            background: rgba(180, 100, 90, 0.4);
+            border-color: var(--rose-light);
+            box-shadow: 0 0 20px rgba(180, 100, 90, 0.3);
+        }
+        .modal-image-wrap {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            overflow: hidden;
+            border-radius: 18px 18px 0 0;
+            background: #1a1a20;
+            position: relative;
+        }
+        .modal-image-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .modal-body {
+            padding: 28px 30px 32px;
+        }
+        .modal-body h3 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+        }
+        .modal-body .modal-meta {
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+        .modal-body p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.8;
+            letter-spacing: 0.03em;
+            font-weight: 300;
+        }
+
+        .info-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(4, 4, 6, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            padding: 30px;
+        }
+        .info-modal-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .info-modal-dialog {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            max-width: 440px;
+            width: 100%;
+            padding: 36px 32px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            transform: translateY(16px) scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        .info-modal-overlay.visible .info-modal-dialog {
+            transform: translateY(0) scale(1);
+        }
+        .info-modal-dialog h4 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.06em;
+            color: var(--gold-light);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .info-modal-dialog .info-credit {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        .info-modal-dialog .info-tech {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            line-height: 1.8;
+        }
+        .info-modal-dialog .info-tech span {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin: 3px 4px;
+            font-size: 0.75rem;
+            border: 1px solid var(--border-subtle);
+            letter-spacing: 0.05em;
+        }
+        .info-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-smooth);
+            letter-spacing: 0;
+            outline: none;
+        }
+        .info-modal-close:hover {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .info-divider {
+            width: 40px;
+            height: 1px;
+            background: var(--border-gold);
+            margin: 18px auto;
+            border-radius: 1px;
+            opacity: 0.5;
+        }
+
+        .footer-note {
+            text-align: center;
+            padding: 40px 20px 20px;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            font-weight: 300;
+            opacity: 0.6;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        ::selection {
+            background: rgba(200, 168, 124, 0.3);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <button class="info-btn" id="infoBtn" title="製作資訊" aria-label="製作資訊">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+    </button>
+
+    <div class="main-container">
+        <section class="hero-section">
+            <div class="hero-label">美術課展覽 · 2026</div>
+            <h1 class="hero-title">校園改造計畫</h1>
+            <p class="hero-subtitle">CAMPUS RENOVATION PROJECT</p>
+            <div class="hero-divider"></div>
+        </section>
+
+        <div class="works-list" id="worksList"></div>
+
+        <div class="footer-note">
+            © 2026 校園改造計畫 · 美術課展覽
+        </div>
+    </div>
+
+    <!-- 圖片詳細檢視模態視窗 -->
+    <div class="modal-overlay" id="imageModal">
+        <div class="modal-dialog">
+            <button class="modal-close" id="modalClose" aria-label="關閉">✕</button>
+            <div class="modal-image-wrap">
+                <img src="" alt="" id="modalImage">
+            </div>
+            <div class="modal-body">
+                <h3 id="modalTitle"></h3>
+                <div class="modal-meta" id="modalMeta"></div>
+                <p id="modalDescription"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-modal-overlay" id="infoModal">
+        <div class="info-modal-dialog">
+            <button class="info-modal-close" id="infoModalClose" aria-label="關閉">✕</button>
+            <h4>網頁製作</h4>
+            <div class="info-credit">陳佑維 (Zaim)</div>
+            <div class="info-divider"></div>
+            <p class="info-tech">
+                使用語言 & 技術：<br>
+                <span>HTML5</span> <span>CSS3</span> <span>JavaScript (ES6+)</span><br>
+                <span>Canvas API</span> <span>動態粒子系統</span><br>
+                <span>響應式設計</span> <span>現代電影感 UI</span>
+            </p>
+            <p style="font-size:0.7rem;color:var(--text-muted);margin-top:14px;letter-spacing:0.05em;">
+                美術課展覽專用 · 校園改造計畫
+            </p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const worksData = [
+                {
+                    id: 1,
+                    number: '01',
+                    title: '飲水機改造計畫',
+                    tag: '耐用金屬機身 / 上置杯架 / 氛圍美光',
+                    descriptionHtml: '<strong>提示詞：</strong>請幫我依據這張圖片，生成一個<strong>兼顧耐用、機台上方有提供杯子、且有打光的</strong>飲水機',
+                    images: {
+                        original: {
+                            smallSrc: '飲水機 images.jpg',
+                            largeSrc: '飲水機 images.jpg',
+                            label: '原照 · 改造前',
+                            caption: '點擊查看大圖 — 飲水機原始樣貌',
+                            modalTitle: '飲水機原照 · 改造前',
+                            modalMeta: '作品一 ｜ 原照紀錄',
+                            modalDescription: '飲水機改造前的原始狀態。機身老舊、出水不穩定，缺乏放置杯子的空間，整體照明不足。此原照記錄了問題，作為改造起點',
+                            fallback: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750"><rect fill="%233a3a35" width="1200" height="750"/><text x="600" y="385" text-anchor="middle" fill="%23999588" font-size="28" font-family="sans-serif">原照 · 改造前</text></svg>'
+                        },
+                        design: {
+                            smallSrc: '飲水機 design.jpg',
+                            largeSrc: '飲水機 design.jpg',
+                            label: '設計圖',
+                            caption: '點擊查看大圖 — 飲水機設計方案',
+                            modalTitle: '飲水機設計圖',
+                            modalMeta: '作品一 ｜ 設計規劃',
+                            modalDescription: '設計圖展示全新不鏽鋼機身結構，上方增設杯架與柔和氛圍燈光，提升便利性與視覺質感',
+                            fallback: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750"><rect fill="%232a2a35" width="1200" height="750"/><text x="600" y="385" text-anchor="middle" fill="%23b0a899" font-size="28" font-family="sans-serif">設計圖</text></svg>'
+                        },
+                        ai: {
+                            smallSrc: '飲水機 ai.jpg',
+                            largeSrc: '飲水機 ai.jpg',
+                            label: 'AI 生成模擬圖',
+                            caption: '點擊查看大圖 — AI模擬完成效果',
+                            modalTitle: '飲水機 AI 生成模擬圖',
+                            modalMeta: '作品一 ｜ AI 模擬渲染',
+                            modalDescription: 'AI生成的模擬圖呈現出金屬質感、杯架細節與溫暖照明，整體設計兼具實用與美觀',
+                            fallback: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750"><rect fill="%231a2a20" width="1200" height="750"/><text x="600" y="385" text-anchor="middle" fill="%23a0c8a0" font-size="28" font-family="sans-serif">AI 生成模擬圖</text></svg>'
+                        }
+                    }
+                },
+                {
+                    id: 2,
+                    number: "02",
+                    title: "樓梯旁 · 空中連廊遮雨計畫",
+                    tag: "空間重塑 / 遮陽防雨 / 藝術過渡空間",
+                    descriptionHtml: "<strong>提示詞： </strong>請依據這張圖片，將圖片當中的<strong>材質換成木頭，且上方有玻璃材質的</strong>遮雨棚",
+                    images: {
+                        original: {
+                            smallSrc: "走廊 images.jpg",
+                            largeSrc: "走廊 images.jpg",
+                            label: "原照 · 改造前",
+                            caption: "點擊查看大圖 — 5樓露天走廊原始狀態",
+                            modalTitle: "5樓走廊原照 · 改造前",
+                            modalMeta: "作品二 ｜ 原照紀錄",
+                            modalDescription: "通往美術教室的5樓走廊改造前紀錄。原本為完全露天設計、毫無遮蔽，一旦遭遇下雨或烈日學生便無法舒適通行，易有地面積水滑倒的隱憂及淋雨的風險",
+                            fallback: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='750'><rect fill='%23353530' width='1200' height='750'/><text x='600' y='385' text-anchor='middle' fill='%23999080' font-size='28' font-family='sans-serif'>原照 · 改造前</text></svg>"
+                        },
+                        design: {
+                            smallSrc: "走廊 design.jpg",
+                            largeSrc: "走廊 design.jpg",
+                            label: "設計圖",
+                            caption: "點擊查看大圖 — 加裝連廊屋頂設計手稿",
+                            modalTitle: "走廊增建屋頂設計圖",
+                            modalMeta: "作品二 ｜ 設計規劃",
+                            modalDescription: "手繪設計圖明確展示了5樓走廊上方的全新屋頂架構。透過有秩序的縱向支撐柱與流暢的防雨頂棚設計，徹底解決淋雨問題，並創造出具有延伸感的視覺透視",
+                            fallback: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='750'><rect fill='%23252535' width='1200' height='750'/><text x='600' y='385' text-anchor='middle' fill='%23b0a8c0' font-size='28' font-family='sans-serif'>設計圖</text></svg>"
+                        },
+                        ai: {
+                            smallSrc: "走廊 ai.jpg",
+                            largeSrc: "走廊 ai.jpg",
+                            label: "AI 生成模擬圖",
+                            caption: "點擊查看大圖 — 增建屋頂後AI空間模擬渲染",
+                            modalTitle: "走廊 AI 生成模擬圖",
+                            modalMeta: "作品二 ｜ AI 模擬渲染",
+                            modalDescription: "AI模擬圖呈現全新美術走廊的完工樣貌。透明或半透明的屋頂引進溫和的自然光，結合防雨機能，讓這條5樓走廊蛻變成兼具實用與美感的校園新節點。",
+                            fallback: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='750'><rect fill='%231a1a2a' width='1200' height='750'/><text x='600' y='385' text-anchor='middle' fill='%23c0b8d0' font-size='28' font-family='sans-serif'>AI 生成模擬圖</text></svg>"
+                        }
+                    }
+                },
+                {
+                    id: 3,
+                    number: "03",
+                    title: "體育館設施更新計畫",
+                    tag: "戶外空間 / 建築外觀多功能整合",
+                    descriptionHtml: "<strong>提示詞: </strong>請依據這張圖片幫我生成一個<strong>具有當地特色的</strong>體育館",
+                    images: {
+                        original: {
+                            smallSrc: "體育館 images.jpg",
+                            largeSrc: "體育館 images.jpg",
+                            label: "原照 · 改造前",
+                            caption: "點擊查看大圖 — 體育館原始狀態(空地樹林)",
+                            modalTitle: "體育館原照 · 改造前",
+                            modalMeta: "作品三 ｜ 原照紀錄",
+                            modalDescription: "改造前只有樹林、缺乏設計感且採光不佳，整體動線與機能略顯單一",
+                            fallback: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='750'><rect fill='%233a3a30' width='1200' height='750'/><text x='600' y='385' text-anchor='middle' fill='%23909078' font-size='28' font-family='sans-serif'>原照 · 改造前</text></svg>"
+                        },
+                        design: {
+                            smallSrc: "體育館 design.jpg",
+                            largeSrc: "體育館 design.jpg",
+                            label: "設計圖",
+                            caption: "點擊查看大圖 — 體育館外觀設計圖",
+                            modalTitle: "體育館設計圖",
+                            modalMeta: "作品三 ｜ 設計規劃",
+                            modalDescription: "多功能運動場立面設計圖。體育館外牆融入獨特的木質垂直格柵與流線型波浪屋頂，大面積的玻璃窗大幅提升視覺穿透感與採光機能",
+                            fallback: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='750'><rect fill='%232a302a' width='1200' height='750'/><text x='600' y='385' text-anchor='middle' fill='%23a0b090' font-size='28' font-family='sans-serif'>設計圖</text></svg>"
+                        },
+                        ai: {
+                            smallSrc: "體育館 ai.jpg",
+                            largeSrc: "體育館 ai.jpg",
+                            label: "AI 生成模擬圖",
+                            caption: "點擊查看大圖 — 改造後場館AI模擬渲染",
+                            modalTitle: "體育館與操場 AI 生成模擬圖",
+                            modalMeta: "作品三 ｜ AI 模擬渲染",
+                            modalDescription: "AI模擬圖展現改造後運動場館的活力景象。嶄新的外觀與木質調流線建築相互輝映，配合周邊的綠化景觀，打造出兼具美感與實用性的校園新地標",
+                            fallback: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='750'><rect fill='%231a2a1a' width='1200' height='750'/><text x='600' y='385' text-anchor='middle' fill='%2390c090' font-size='28' font-family='sans-serif'>AI 生成模擬圖</text></svg>"
+                        }
+                    }
+                }
+            ];
+
+            const worksListContainer = document.getElementById('worksList');
+            function buildImageCard(imageData, modalKey) {
+                const card = document.createElement('div');
+                card.className = 'image-card';
+                card.setAttribute('data-modal', modalKey);
+
+                card.innerHTML = `
+                    <div class="image-card-inner">
+                        <img src="${imageData.smallSrc}" alt="${imageData.label}" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22><rect fill=%22%23333333%22 width=%22800%22 height=%22600%22/><text x=%22400%22 y=%22310%22 text-anchor=%22middle%22 fill=%22%23999999%22 font-size=%2222%22 font-family=%22sans-serif%22>${imageData.label}</text></svg>'">
+                        <div class="image-overlay"></div>
+                        <div class="image-label">${imageData.label}</div>
+                        <div class="image-zoom-icon">🔍</div>
+                    </div>
+                    <div class="image-card-caption">${imageData.caption}</div>
+                `;
+                return card;
+            }
+
+            worksData.forEach(work => {
+                const accordion = document.createElement('div');
+                accordion.className = 'work-accordion';
+                accordion.id = `work${work.id}`;
+                const modalKeys = {
+                    original: `modal-original-${work.id}`,
+                    design: `modal-design-${work.id}`,
+                    ai: `modal-ai-${work.id}`
+                };
+
+                accordion.innerHTML = `
+                    <div class="work-header" data-work="${work.id}">
+                        <div class="work-number">${work.number}</div>
+                        <div class="work-title-group">
+                            <div class="work-title">${work.title}</div>
+                            <div class="work-tag">${work.tag}</div>
+                        </div>
+                        <div class="work-arrow">▼</div>
+                    </div>
+                    <div class="work-content">
+                        <p class="work-description">${work.descriptionHtml}</p>
+                        <div class="images-grid"></div>
+                    </div>
+                `;
+                const imagesGrid = accordion.querySelector('.images-grid');
+                const imgTypes = ['original', 'design', 'ai'];
+                imgTypes.forEach(type => {
+                    const imgData = work.images[type];
+                    const card = buildImageCard(imgData, modalKeys[type]);
+                    imagesGrid.appendChild(card);
+                });
+
+                worksListContainer.appendChild(accordion);
+            });
+
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let particles = [];
+            const PARTICLE_COUNT = 280;
+            let mouseX = -200, mouseY = -200;
+            let targetMouseX = -200, targetMouseY = -200;
+            let canvasWidth, canvasHeight;
+
+            const palette = [
+                { r: 210, g: 175, b: 130 },
+                { r: 190, g: 150, b: 110 },
+                { r: 200, g: 155, b: 140 },
+                { r: 230, g: 200, b: 170 },
+                { r: 180, g: 140, b: 155 },
+                { r: 220, g: 185, b: 150 },
+                { r: 170, g: 130, b: 120 },
+                { r: 240, g: 210, b: 185 },
+                { r: 195, g: 160, b: 145 },
+                { r: 160, g: 135, b: 150 },
+            ];
+
+            function resizeCanvas() {
+                canvasWidth = window.innerWidth;
+                canvasHeight = window.innerHeight;
+                canvas.width = canvasWidth;
+                canvas.height = canvasHeight;
+            }
+
+            function createParticle() {
+                const color = palette[Math.floor(Math.random() * palette.length)];
+                return {
+                    x: Math.random() * canvasWidth,
+                    y: Math.random() * canvasHeight,
+                    size: Math.random() * 2.6 + 0.6,
+                    baseSize: Math.random() * 2.6 + 0.6,
+                    speedX: (Math.random() - 0.5) * 0.35,
+                    speedY: (Math.random() - 0.5) * 0.35 - 0.15,
+                    color: color,
+                    opacity: Math.random() * 0.55 + 0.2,
+                    baseOpacity: Math.random() * 0.55 + 0.2,
+                    phase: Math.random() * Math.PI * 2,
+                    floatAmp: Math.random() * 0.6 + 0.2,
+                    floatSpeed: Math.random() * 0.015 + 0.005,
+                    shimmerSpeed: Math.random() * 0.03 + 0.01,
+                };
+            }
+
+            function initParticles() {
+                resizeCanvas();
+                particles = [];
+                for (let i = 0; i < PARTICLE_COUNT; i++) {
+                    particles.push(createParticle());
+                }
+            }
+
+            function updateParticles() {
+                mouseX += (targetMouseX - mouseX) * 0.08;
+                mouseY += (targetMouseY - mouseY) * 0.08;
+
+                for (let p of particles) {
+                    p.x += p.speedX + Math.sin(p.phase) * p.floatAmp * 0.3;
+                    p.y += p.speedY + Math.cos(p.phase * 1.3) * p.floatAmp * 0.25;
+                    p.phase += p.floatSpeed;
+
+                    const dx = mouseX - p.x;
+                    const dy = mouseY - p.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    const influenceRadius = 160;
+
+                    if (dist < influenceRadius && dist > 1) {
+                        const force = (1 - dist / influenceRadius) * 0.06;
+                        const angle = Math.atan2(dy, dx);
+                        p.x += Math.cos(angle) * force * 2.5;
+                        p.y += Math.sin(angle) * force * 2.5;
+                        p.opacity = Math.min(p.baseOpacity + (1 - dist / influenceRadius) * 0.45, 0.85);
+                        p.size = p.baseSize + (1 - dist / influenceRadius) * 1.4;
+                    } else {
+                        p.opacity += (p.baseOpacity - p.opacity) * 0.04;
+                        p.size += (p.baseSize - p.size) * 0.04;
+                    }
+
+                    p.opacity += Math.sin(p.phase * 3 + p.shimmerSpeed * 40) * 0.008;
+                    p.opacity = Math.max(0.08, Math.min(0.85, p.opacity));
+
+                    if (p.x < -30) p.x = canvasWidth + 30;
+                    if (p.x > canvasWidth + 30) p.x = -30;
+                    if (p.y < -30) p.y = canvasHeight + 30;
+                    if (p.y > canvasHeight + 30) p.y = -30;
+
+                    p.speedY += (Math.random() - 0.5) * 0.003;
+                    p.speedY = Math.max(-0.25, Math.min(0.2, p.speedY));
+                    p.speedX += (Math.random() - 0.5) * 0.002;
+                    p.speedX = Math.max(-0.3, Math.min(0.3, p.speedX));
+                }
+            }
+
+            function drawParticles() {
+                ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+                for (let p of particles) {
+                    const { r, g, b } = p.color;
+                    const alpha = p.opacity;
+                    const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3.5);
+                    gradient.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+                    gradient.addColorStop(0.35, `rgba(${r},${g},${b},${alpha * 0.55})`);
+                    gradient.addColorStop(0.7, `rgba(${r},${g},${b},${alpha * 0.1})`);
+                    gradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.7, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${Math.min(255,r+40)},${Math.min(255,g+30)},${Math.min(255,b+20)},${alpha * 1.1})`;
+                    ctx.fill();
+                }
+            }
+
+            function animate() {
+                updateParticles();
+                drawParticles();
+                requestAnimationFrame(animate);
+            }
+
+            document.addEventListener('mousemove', (e) => {
+                targetMouseX = e.clientX;
+                targetMouseY = e.clientY;
+            });
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    targetMouseX = e.touches[0].clientX;
+                    targetMouseY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+            document.addEventListener('mouseleave', () => {
+                targetMouseX = -300;
+                targetMouseY = -300;
+            });
+            document.addEventListener('mouseenter', (e) => {
+                targetMouseX = e.clientX;
+                targetMouseY = e.clientY;
+            });
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                for (let p of particles) {
+                    p.x = Math.min(p.x, canvasWidth);
+                    p.y = Math.min(p.y, canvasHeight);
+                }
+            });
+
+            initParticles();
+            animate();
+
+            document.addEventListener('click', function(e) {
+                const header = e.target.closest('.work-header');
+                if (header) {
+                    const accordion = header.closest('.work-accordion');
+                    const wasActive = accordion.classList.contains('active');
+                    accordion.classList.toggle('active');
+                    if (!wasActive) {
+                        setTimeout(() => {
+                            accordion.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }, 150);
+                    }
+                }
+            });
+
+            const imageModal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalMeta = document.getElementById('modalMeta');
+            const modalDescription = document.getElementById('modalDescription');
+            const modalClose = document.getElementById('modalClose');
+
+            document.addEventListener('click', function(e) {
+                const card = e.target.closest('.image-card');
+                if (!card) return;
+                const modalKey = card.getAttribute('data-modal');
+                if (!modalKey) return;
+                let foundData = null;
+                for (let work of worksData) {
+                    const types = ['original', 'design', 'ai'];
+                    for (let type of types) {
+                        const expectedKey = `modal-${type}-${work.id}`;
+                        if (expectedKey === modalKey) {
+                            foundData = work.images[type];
+                            break;
+                        }
+                    }
+                    if (foundData) break;
+                }
+
+                if (!foundData) return;
+
+                modalImage.src = foundData.largeSrc;
+                modalImage.alt = foundData.modalTitle;
+                modalImage.onerror = function() {
+                    this.src = foundData.fallback;
+                };
+                modalTitle.textContent = foundData.modalTitle;
+                modalMeta.textContent = foundData.modalMeta;
+                modalDescription.textContent = foundData.modalDescription;
+                imageModal.classList.add('visible');
+                document.body.style.overflow = 'hidden';
+            });
+
+            function closeImageModal() {
+                imageModal.classList.remove('visible');
+                document.body.style.overflow = '';
+                setTimeout(() => {
+                    if (!imageModal.classList.contains('visible')) {
+                        modalImage.src = '';
+                    }
+                }, 400);
+            }
+
+            modalClose.addEventListener('click', closeImageModal);
+            imageModal.addEventListener('click', function(e) {
+                if (e.target === imageModal) closeImageModal();
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && imageModal.classList.contains('visible')) {
+                    closeImageModal();
+                }
+            });
+
+            const infoBtn = document.getElementById('infoBtn');
+            const infoModal = document.getElementById('infoModal');
+            const infoModalClose = document.getElementById('infoModalClose');
+
+            infoBtn.addEventListener('click', () => {
+                infoModal.classList.add('visible');
+                document.body.style.overflow = 'hidden';
+            });
+
+            function closeInfoModal() {
+                infoModal.classList.remove('visible');
+                document.body.style.overflow = '';
+            }
+
+            infoModalClose.addEventListener('click', closeInfoModal);
+            infoModal.addEventListener('click', function(e) {
+                if (e.target === infoModal) closeInfoModal();
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && infoModal.classList.contains('visible')) {
+                    closeInfoModal();
+                }
+            });
+
+            console.log('%c校園改造計畫 · 動態資料版 %c| %c只需修改 worksData 即可換圖',
+                'color:#c8a87c;font-size:1.1em;', '', 'color:#e0c9a6;');
+        })();
+    </script>
+</body>
+</html>
